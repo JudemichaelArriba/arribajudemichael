@@ -1,10 +1,9 @@
 -- Read-only audit for the Ask assistant's data boundary. Run in the Supabase SQL editor.
 -- It changes nothing: every statement is a SELECT against the catalog.
 --
--- The assistant reads projects, experiences and certificates through the publishable key
+-- The assistant reads projects, experiences, certificates and badges through the publishable key
 -- (the `anon` role) and relies on RLS to see only published rows. Expected results are noted
--- above each query; anything else is a finding to fix in a migration. Badges are public the same
--- way (published rows only), but the assistant does not read them yet.
+-- above each query; anything else is a finding to fix in a migration.
 
 
 -- 1. RLS must be enabled on every table in the public schema.
