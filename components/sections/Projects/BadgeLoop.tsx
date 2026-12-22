@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 
 import type { PublicBadgeDto } from '@/features/admin/badges/types';
+import { BADGES_SECTION } from '@/lib/site';
 import { useNearScreen } from '@/lib/useNearScreen';
 
 import { FOCUS_RING, MONO_LABEL, badgeSummary } from './showcase';
@@ -85,7 +86,7 @@ export default function BadgeLoop({ badges }: { badges: PublicBadgeDto[] }) {
     const moving = useBadgeLoop(blockRef, badges.map((badge) => badge.id).join('|'));
 
     return (
-        <div ref={blockRef}>
+        <div ref={blockRef} id={BADGES_SECTION.id}>
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-[1.125rem] px-5 pt-[clamp(3rem,6vw,5rem)] md:px-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
                 <div data-badges-title>
                     <p className={`mb-3.5 ${MONO_LABEL}`}>Badges</p>

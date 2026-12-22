@@ -1,4 +1,4 @@
-import { CONTACT_CHANNELS, SITE_NAVIGATION, type SiteSectionId } from '@/lib/site';
+import { CONTACT_CHANNELS, JUMP_TARGETS, type JumpTargetId } from '@/lib/site';
 
 // Pure helpers shared by the Ask overlay. No AI SDK imports, so they are cheap to test.
 
@@ -28,7 +28,7 @@ export interface ChatTurn {
     id: string;
     question: string;
     answer: string;
-    sections: SiteSectionId[];
+    sections: JumpTargetId[];
     /** False while the answer is still being written or after it failed to arrive. */
     hasAnswer: boolean;
 }
@@ -68,22 +68,22 @@ export function toWireMessages(messages: readonly ChatMessageLike[]): WireMessag
     return recent;
 }
 
-const SECTION_IDS = new Set<string>(SITE_NAVIGATION.map((item) => item.id));
+const JUMP_TARGET_IDS = new Set<string>(JUMP_TARGETS.map((item) => item.id));
 
-function isSectionId(value: unknown): value is SiteSectionId {
-    return typeof value === 'string' && SECTION_IDS.has(value);
+function isJumpTargetId(value: unknown): value is JumpTargetId {
+    return typeof value === 'string' && JUMP_TARGET_IDS.has(value);
 }
 
 /** Sections the server matched in the answer (a `data-sections` part); unknown values are ignored. */
-function getAnswerSections(message: ChatMessageLike): SiteSectionId[] {
+function getAnswerSections(message: ChatMessageLike): JumpTargetId[] {
     const sections = message.parts.flatMap((part) =>
-        part.type === 'data-sections' && Array.isArray(part.data) ? part.data.filter(isSectionId) : [],
+        part.type === 'data-sections' && Array.isArray(part.data) ? part.data.filter(isJumpTargetId) : [],
     );
     return [...new Set(sections)];
 }
 
-export function getSectionLabel(id: SiteSectionId): string {
-    return SITE_NAVIGATION.find((item) => item.id === id)?.label ?? id;
+export function getSectionLabel(id: JumpTargetId): string {
+    return JUMP_TARGETS.find((item) => item.id === id)?.label ?? id;
 }
 
 /** Pairs each question with the answer that followed it, plus the sections that answer covered. */
