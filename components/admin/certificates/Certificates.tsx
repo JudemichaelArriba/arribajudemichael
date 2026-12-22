@@ -36,7 +36,6 @@ interface CertificatesProps {
 
 interface CertificateRecordProps {
     certificate: AdminCertificateDto;
-    index: number;
     onDelete: (certificate: AdminCertificateDto) => void;
     onEdit: (certificate: AdminCertificateDto) => void;
 }
@@ -71,7 +70,6 @@ function formatCertificateDate(value: string): string {
 
 function CertificateRecord({
     certificate,
-    index,
     onDelete,
     onEdit,
 }: CertificateRecordProps) {
@@ -82,14 +80,10 @@ function CertificateRecord({
             <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-5 gap-y-2 border-b border-white/[0.07] px-4 py-3 sm:px-5">
                 <div className="flex min-w-0 items-center gap-3 font-mono text-[9px] font-bold uppercase tracking-[0.1em]">
                     <span className="text-[var(--muted)]/40">
-                        Public order
+                        Order
                     </span>
                     <span className="text-sm font-extrabold tabular-nums tracking-normal text-[var(--signal)]/85">
                         {displayOrder}
-                    </span>
-                    <span aria-hidden="true" className="h-3 w-px bg-white/10" />
-                    <span className="truncate text-[var(--muted)]/32">
-                        Record {String(index + 1).padStart(2, '0')}
                     </span>
                 </div>
 
@@ -264,7 +258,7 @@ export default function Certificates({
             <AdminPageHeader
                 eyebrow="Content registry / Certificates"
                 title="Certificates"
-                description="Curate credential records, source PDFs, and their public portfolio order."
+                description="Curate credential records and their source PDFs."
                 action={
                     <button
                         type="button"
@@ -320,7 +314,7 @@ export default function Certificates({
                     </div>
                     <span className="inline-flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]/38">
                         <ListOrdered aria-hidden="true" size={14} strokeWidth={1.8} />
-                        Sorted by display order
+                        Numbered automatically
                     </span>
                 </div>
 
@@ -374,11 +368,10 @@ export default function Certificates({
                     </div>
                 ) : (
                     <ol className="grid grid-cols-1 gap-4">
-                        {certificates.map((certificate, index) => (
+                        {certificates.map((certificate) => (
                             <CertificateRecord
                                 key={certificate.id}
                                 certificate={certificate}
-                                index={index}
                                 onEdit={(selectedCertificate) => setEditor({ mode: 'edit', certificate: selectedCertificate })}
                                 onDelete={handleDelete}
                             />

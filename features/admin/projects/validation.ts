@@ -14,7 +14,6 @@ export interface ValidatedProjectInput {
     category: string;
     description: string;
     tags: string[];
-    displayOrder: number;
     imageAlt: string | null;
     githubUrl: string | null;
     isPublished: boolean;
@@ -157,7 +156,6 @@ export async function validateProjectFormData(
     const imageAltValue = readText(formData, 'imageAlt');
     const githubUrlValue = readText(formData, 'githubUrl');
     const tags = parseTags(readText(formData, 'tags'), fieldErrors);
-    const displayOrderValue = readText(formData, 'displayOrder');
     const isPublished = formData.get('isPublished') === 'true';
     const image = getSelectedImage(formData);
 
@@ -173,16 +171,6 @@ export async function validateProjectFormData(
 
     if (imageAltValue.length > 255) {
         fieldErrors.imageAlt = 'Image alternative text must be 255 characters or fewer.';
-    }
-
-    const displayOrder = Number(displayOrderValue);
-    if (
-        displayOrderValue === '' ||
-        !Number.isSafeInteger(displayOrder) ||
-        displayOrder < 0 ||
-        displayOrder > 2_147_483_647
-    ) {
-        fieldErrors.displayOrder = 'Display order must be a non-negative whole number.';
     }
 
     const githubUrl = normalizeGithubUrl(githubUrlValue, fieldErrors);
@@ -235,7 +223,6 @@ export async function validateProjectFormData(
             category,
             description,
             tags,
-            displayOrder,
             imageAlt: imageAltValue || null,
             githubUrl,
             isPublished,

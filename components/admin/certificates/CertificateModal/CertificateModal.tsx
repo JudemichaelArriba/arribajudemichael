@@ -496,25 +496,6 @@ export default function CertificateModal({
                                         </p>
                                         {renderError('slug')}
                                     </label>
-
-                                    <label className="mt-4 block max-w-44">
-                                        <span className={LABEL_CLASS}>Display order</span>
-                                        <input
-                                            data-certificate-field="displayOrder"
-                                            name="displayOrder"
-                                            type="number"
-                                            min={0}
-                                            step={1}
-                                            defaultValue={certificate?.displayOrder ?? 0}
-                                            onInput={() => clearFieldError('displayOrder')}
-                                            required
-                                            inputMode="numeric"
-                                            aria-invalid={Boolean(getFieldError('displayOrder'))}
-                                            aria-describedby={getFieldError('displayOrder') ? 'certificate-displayOrder-error' : undefined}
-                                            className={`${FIELD_CLASS} mt-2 font-mono tabular-nums`}
-                                        />
-                                        {renderError('displayOrder')}
-                                    </label>
                                 </section>
 
                                 <section

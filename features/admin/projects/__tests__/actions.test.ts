@@ -55,7 +55,6 @@ describe('project actions', () => {
       data: {
         category: 'Web',
         description: 'Description',
-        displayOrder: 0,
         githubUrl: 'https://github.com/jude/project',
         image,
         imageAlt: 'Dashboard',
@@ -78,6 +77,7 @@ describe('project actions', () => {
     const result = await createProject(INITIAL_STATE, new FormData());
 
     const uploadedPath = upload.mock.calls[0][0] as string;
+    expect(insert.mock.calls[0][0]).not.toHaveProperty('display_order');
     expect(remove).toHaveBeenCalledWith([uploadedPath]);
     expect(result).toMatchObject({ status: 'error' });
     expect(updateTag).not.toHaveBeenCalled();

@@ -35,7 +35,6 @@ interface ProjectsProps {
 }
 
 interface ProjectRecordProps {
-    index: number;
     project: AdminProjectDto;
     onDelete: (project: AdminProjectDto) => void;
     onEdit: (project: AdminProjectDto) => void;
@@ -70,7 +69,6 @@ function formatProjectDate(value: string): string {
 }
 
 function ProjectRecord({
-    index,
     project,
     onDelete,
     onEdit,
@@ -91,9 +89,6 @@ function ProjectRecord({
                         {displayOrder}
                     </p>
                 </div>
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]/32">
-                    Record {String(index + 1).padStart(2, '0')}
-                </p>
             </div>
 
             <div className="relative aspect-video min-w-0 overflow-hidden border-b border-white/[0.07] bg-[#030405] md:aspect-auto md:min-h-56 md:border-b-0 md:border-r xl:min-h-52">
@@ -262,7 +257,7 @@ export default function Projects({ projects, unavailable = false }: ProjectsProp
             <AdminPageHeader
                 eyebrow="Content registry / Projects"
                 title="Projects"
-                description="Control the work, ordering, and publication details presented in your portfolio."
+                description="Control the work and publication details presented in your portfolio."
                 action={
                     <button
                         type="button"
@@ -319,7 +314,7 @@ export default function Projects({ projects, unavailable = false }: ProjectsProp
                     </div>
                     <span className="inline-flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]/38">
                         <ListOrdered aria-hidden="true" size={14} strokeWidth={1.8} />
-                        Sorted by display order
+                        Numbered automatically
                     </span>
                 </div>
 
@@ -373,10 +368,9 @@ export default function Projects({ projects, unavailable = false }: ProjectsProp
                     </div>
                 ) : (
                     <ol className="divide-y divide-white/[0.07] overflow-hidden rounded-lg border border-white/[0.085] bg-[#07080a] shadow-[inset_0_1px_0_rgba(255,255,255,0.025)]">
-                        {projects.map((project, index) => (
+                        {projects.map((project) => (
                             <ProjectRecord
                                 key={project.id}
-                                index={index}
                                 project={project}
                                 onEdit={(selectedProject) => setEditor({ mode: 'edit', project: selectedProject })}
                                 onDelete={handleDelete}

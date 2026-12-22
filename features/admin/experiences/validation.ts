@@ -7,7 +7,6 @@ export const EXPERIENCE_TITLE_MAX_LENGTH = 150;
 export const EXPERIENCE_SUBTITLE_MAX_LENGTH = 120;
 export const EXPERIENCE_DATE_LABEL_MAX_LENGTH = 50;
 export const EXPERIENCE_DESCRIPTION_MAX_LENGTH = 1_000;
-export const EXPERIENCE_DISPLAY_ORDER_MAX = 2_147_483_647;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -17,7 +16,6 @@ export interface ValidatedExperienceInput {
     dateLabel: string;
     description: string;
     status: ExperienceStatus;
-    displayOrder: number;
     isPublished: boolean;
 }
 
@@ -61,7 +59,6 @@ export function validateExperienceFormData(
     const dateLabel = readText(formData, 'dateLabel');
     const description = readText(formData, 'description');
     const statusValue = readText(formData, 'status');
-    const displayOrderValue = readText(formData, 'displayOrder');
     const publishedValue = readText(formData, 'isPublished');
 
     validateRequiredText(
@@ -98,16 +95,6 @@ export function validateExperienceFormData(
         fieldErrors.status = 'Choose either Active or Complete.';
     }
 
-    const displayOrder = Number(displayOrderValue);
-    if (
-        displayOrderValue === '' ||
-        !Number.isSafeInteger(displayOrder) ||
-        displayOrder < 0 ||
-        displayOrder > EXPERIENCE_DISPLAY_ORDER_MAX
-    ) {
-        fieldErrors.displayOrder = 'Display order must be a non-negative whole number.';
-    }
-
     const isPublished = publishedValue === 'true';
     if (publishedValue !== 'true' && publishedValue !== 'false') {
         fieldErrors.isPublished = 'Choose whether this experience is published.';
@@ -125,7 +112,6 @@ export function validateExperienceFormData(
             dateLabel,
             description,
             status,
-            displayOrder,
             isPublished,
         },
     };

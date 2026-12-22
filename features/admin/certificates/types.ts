@@ -29,7 +29,6 @@ export type CertificateField =
     | 'title'
     | 'issuer'
     | 'slug'
-    | 'displayOrder'
     | 'pdf'
     | 'isPublished';
 

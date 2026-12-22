@@ -5,7 +5,6 @@ export const MAX_CERTIFICATE_PDF_BYTES = 10 * 1024 * 1024;
 export const CERTIFICATE_PDF_MIME_TYPE = 'application/pdf';
 
 const MAX_TEXT_LENGTH = 200;
-const MAX_DISPLAY_ORDER = 2_147_483_647;
 const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -14,7 +13,6 @@ export interface ValidatedCertificateInput {
     title: string;
     issuer: string;
     slug: string;
-    displayOrder: number;
     isPublished: boolean;
     pdfChanged: boolean;
 }
@@ -96,7 +94,6 @@ export function validateCertificateFormData(
     const title = readText(formData, 'title');
     const issuer = readText(formData, 'issuer');
     const slug = readText(formData, 'slug');
-    const displayOrderValue = readText(formData, 'displayOrder');
     const isPublished = formData.get('isPublished') === 'true';
     const pdfChanged = formData.get('pdfChanged') === 'true';
 
@@ -107,16 +104,6 @@ export function validateCertificateFormData(
         fieldErrors.slug = 'Slug is required.';
     } else if (slug.length > MAX_TEXT_LENGTH || !SLUG_PATTERN.test(slug)) {
         fieldErrors.slug = 'Use lowercase letters, numbers, and single hyphens only.';
-    }
-
-    const displayOrder = Number(displayOrderValue);
-    if (
-        displayOrderValue === '' ||
-        !Number.isSafeInteger(displayOrder) ||
-        displayOrder < 0 ||
-        displayOrder > MAX_DISPLAY_ORDER
-    ) {
-        fieldErrors.displayOrder = 'Display order must be a non-negative whole number.';
     }
 
     if (isPublished && !options.hasPdf) {
@@ -133,7 +120,6 @@ export function validateCertificateFormData(
             title,
             issuer,
             slug,
-            displayOrder,
             isPublished,
             pdfChanged,
         },

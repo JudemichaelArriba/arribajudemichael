@@ -551,7 +551,7 @@ export default function ProjectModal({
                                                 Project details
                                             </h3>
                                             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]/48">
-                                                Core content and portfolio ordering.
+                                                Core content shown in the portfolio.
                                             </p>
                                         </div>
                                     </div>
@@ -590,7 +590,7 @@ export default function ProjectModal({
                                             {renderError('slug')}
                                         </label>
 
-                                        <label className="block min-w-0">
+                                        <label className="block min-w-0 sm:col-span-2">
                                             <span className={LABEL_CLASS}>Category</span>
                                             <input
                                                 name="category"
@@ -603,23 +603,6 @@ export default function ProjectModal({
                                                 className={`${FIELD_CLASS} mt-2`}
                                             />
                                             {renderError('category')}
-                                        </label>
-
-                                        <label className="block min-w-0">
-                                            <span className={LABEL_CLASS}>Display order</span>
-                                            <input
-                                                name="displayOrder"
-                                                type="number"
-                                                defaultValue={project?.displayOrder ?? 0}
-                                                onInput={() => clearFieldError('displayOrder')}
-                                                required
-                                                min={0}
-                                                step={1}
-                                                aria-invalid={Boolean(getFieldError('displayOrder'))}
-                                                aria-describedby={getFieldError('displayOrder') ? 'project-displayOrder-error' : undefined}
-                                                className={`${FIELD_CLASS} mt-2 tabular-nums`}
-                                            />
-                                            {renderError('displayOrder')}
                                         </label>
                                     </div>
 
