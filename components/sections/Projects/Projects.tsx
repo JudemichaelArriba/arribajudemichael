@@ -34,7 +34,7 @@ export default function Projects({
             id="projects"
             data-analytics-section="projects"
             aria-labelledby="projects-heading"
-            className="relative w-full scroll-mt-[calc(var(--nav-height,80px)+2rem)] overflow-x-clip pb-[clamp(3.5rem,7vw,6.5rem)]"
+            className="relative w-full scroll-mt-[calc(var(--nav-height,80px)+2rem)] overflow-x-clip"
         >
             <ProjectScreens projects={projects} unavailable={projectsUnavailable} />
             <CertificateRegister certificates={certificates} unavailable={certificatesUnavailable} />

@@ -54,7 +54,7 @@ export default function ProjectsSkeleton() {
                     </div>
                 </div>
 
-                <div className="mx-auto w-full max-w-7xl px-5 pb-[clamp(3.5rem,7vw,6.5rem)] pt-[clamp(3.5rem,7vw,6rem)] md:px-8">
+                <div className="mx-auto w-full max-w-7xl px-5 pt-[clamp(3.5rem,7vw,6rem)] md:px-8">
                     <div className="h-px bg-[var(--hairline)]" />
                     <div className="flex flex-col gap-[1.125rem] pt-[clamp(3rem,6vw,5rem)] lg:flex-row lg:items-end lg:justify-between lg:gap-12">
                         <div>
