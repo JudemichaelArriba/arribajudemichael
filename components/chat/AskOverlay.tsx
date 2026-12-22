@@ -15,7 +15,7 @@ import { APICallError, DefaultChatTransport } from 'ai';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ArrowRight, CornerDownLeft, Mic, Square, X } from 'lucide-react';
-import type { SiteSectionId } from '@/lib/site';
+import type { JumpTargetId } from '@/lib/site';
 import { useMicLevel } from '@/lib/useMicLevel';
 import { useSpeechToText, type SpeechToTextError } from '@/lib/useSpeechToText';
 import {
@@ -189,7 +189,7 @@ interface TurnProps {
     isLatest: boolean;
     isStreaming: boolean;
     isWaiting: boolean;
-    onJump: (section: SiteSectionId) => void;
+    onJump: (section: JumpTargetId) => void;
 }
 
 function Turn({ turn, index, isLatest, isStreaming, isWaiting, onJump }: TurnProps) {
@@ -596,7 +596,7 @@ export default function AskOverlay({ isOpen, onClose, onClosed }: AskOverlayProp
         input.setSelectionRange(input.value.length, input.value.length);
     }, [isOpen, listening]);
 
-    const jumpTo = (section: SiteSectionId) => {
+    const jumpTo = (section: JumpTargetId) => {
         // Release the scroll lock now; its cleanup runs only after the close re-render.
         document.body.style.overflow = '';
         onClose();

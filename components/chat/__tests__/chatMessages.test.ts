@@ -43,12 +43,12 @@ describe('toTurns', () => {
   it('pairs questions with answers and reads the sections the server matched, ignoring unknown ids', () => {
     const turns = toTurns([
       message('1', 'user', 'Where did he work?'),
-      message('2', 'assistant', 'At ...', [{ type: 'data-sections', data: ['experience', 'projects', 'javascript:alert(1)', 42] }]),
+      message('2', 'assistant', 'At ...', [{ type: 'data-sections', data: ['experience', 'badges', 'javascript:alert(1)', 42] }]),
       message('3', 'user', 'And projects?'),
     ]);
 
     expect(turns).toEqual([
-      { id: '1', question: 'Where did he work?', answer: 'At ...', sections: ['experience', 'projects'], hasAnswer: true },
+      { id: '1', question: 'Where did he work?', answer: 'At ...', sections: ['experience', 'badges'], hasAnswer: true },
       { id: '3', question: 'And projects?', answer: '', sections: [], hasAnswer: false },
     ]);
   });

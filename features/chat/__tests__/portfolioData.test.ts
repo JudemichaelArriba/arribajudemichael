@@ -1,8 +1,11 @@
+import { getPublishedBadges } from '@/features/admin/badges/queries';
 import { getPublishedCertificates } from '@/features/admin/certificates/queries';
 import { getPublicExperiences } from '@/features/admin/experiences/queries';
 import { getPublishedProjects } from '@/features/admin/projects/queries';
 import {
+  MAX_TOOL_BADGES,
   MAX_TOOL_PROJECTS,
+  listBadgesForChat,
   listCertificatesForChat,
   listExperiencesForChat,
   listProjectsForChat,
@@ -11,6 +14,7 @@ import {
 jest.mock('@/features/admin/projects/queries', () => ({ getPublishedProjects: jest.fn() }));
 jest.mock('@/features/admin/experiences/queries', () => ({ getPublicExperiences: jest.fn() }));
 jest.mock('@/features/admin/certificates/queries', () => ({ getPublishedCertificates: jest.fn() }));
+jest.mock('@/features/admin/badges/queries', () => ({ getPublishedBadges: jest.fn() }));
 jest.mock('@/lib/supabase/system', () => {
   throw new Error('The chat must never load the secret-key Supabase client.');
 });
@@ -18,6 +22,7 @@ jest.mock('@/lib/supabase/system', () => {
 const projectsMock = jest.mocked(getPublishedProjects);
 const experiencesMock = jest.mocked(getPublicExperiences);
 const certificatesMock = jest.mocked(getPublishedCertificates);
+const badgesMock = jest.mocked(getPublishedBadges);
 
 const STORAGE_URL = 'https://abcdefgh.supabase.co/storage/v1/object/public/project-media/a.webp';
 
@@ -74,8 +79,29 @@ describe('portfolio data for the assistant', () => {
     });
   });
 
+  it('passes on only the title, issuer and type of a badge, capped in count', async () => {
+    badgesMock.mockResolvedValue(
+      Array.from({ length: MAX_TOOL_BADGES + 5 }, (_, index) => ({
+        id: `id-${index}`,
+        title: `Badge ${index}`,
+        issuer: 'Issuer',
+        label: 'Training Badge',
+        imageUrl: STORAGE_URL,
+        verifyUrl: 'https://www.credly.com/badges/abc/public_url',
+      })),
+    );
+
+    const result = await listBadgesForChat();
+
+    expect('items' in result && result.items).toHaveLength(MAX_TOOL_BADGES);
+    expect('items' in result && result.items[0]).toEqual({ title: 'Badge 0', issuer: 'Issuer', type: 'Training Badge' });
+  });
+
   it('reports unavailable data instead of throwing', async () => {
     projectsMock.mockRejectedValue(new Error('db down'));
+    badgesMock.mockRejectedValue(new Error('db down'));
+
+    await expect(listBadgesForChat()).resolves.toEqual({ unavailable: true });
 
     await expect(listProjectsForChat()).resolves.toEqual({ unavailable: true });
   });

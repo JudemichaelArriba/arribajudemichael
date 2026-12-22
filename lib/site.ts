@@ -6,6 +6,14 @@ export type SiteSectionId =
     | 'projects'
     | 'contact';
 
+/** Everywhere the chat's "Jump to" buttons can lead: the menu's sections, plus the badges. */
+export type JumpTargetId = SiteSectionId | 'badges';
+
+export interface JumpTarget {
+    id: JumpTargetId;
+    label: string;
+}
+
 export interface SiteNavigationItem {
     id: SiteSectionId;
     label: string;
@@ -42,6 +50,11 @@ export const SITE_NAVIGATION: readonly SiteNavigationItem[] = [
     { id: 'projects', label: 'Projects' },
     { id: 'contact', label: 'Contact' },
 ];
+
+/** Part of the Projects section, so it is not in the menu. The id is the block's anchor. */
+export const BADGES_SECTION = { id: 'badges', label: 'Badges' } as const satisfies JumpTarget;
+
+export const JUMP_TARGETS: readonly JumpTarget[] = [...SITE_NAVIGATION, BADGES_SECTION];
 
 
 export const CONTACT_CHANNELS: readonly ContactChannel[] = [

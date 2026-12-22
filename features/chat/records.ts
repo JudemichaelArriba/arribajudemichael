@@ -1,11 +1,13 @@
 import 'server-only';
 
-import { CONTACT_CHANNELS, type SiteSectionId } from '@/lib/site';
+import { BADGES_SECTION, CONTACT_CHANNELS, type JumpTargetId } from '@/lib/site';
 import { TECH_CATEGORIES } from '@/lib/techStack';
 import {
+    listBadgesForChat,
     listCertificatesForChat,
     listExperiencesForChat,
     listProjectsForChat,
+    type ChatBadge,
     type ChatCertificate,
     type ChatExperience,
     type ChatProject,
@@ -20,15 +22,50 @@ export interface PortfolioRecords {
     projects: ChatToolResult<ChatProject>;
     experiences: ChatToolResult<ChatExperience>;
     certificates: ChatToolResult<ChatCertificate>;
+    badges: ChatToolResult<ChatBadge>;
 }
 
 export async function loadPortfolioRecords(): Promise<PortfolioRecords> {
-    const [projects, experiences, certificates] = await Promise.all([
+    const [projects, experiences, certificates, badges] = await Promise.all([
         listProjectsForChat(),
         listExperiencesForChat(),
         listCertificatesForChat(),
+        listBadgesForChat(),
     ]);
-    return { projects, experiences, certificates };
+    return { projects, experiences, certificates, badges };
+}
+
+function itemsOf<T>(result: ChatToolResult<T>): T[] {
+    return 'items' in result ? result.items : [];
+}
+
+/**
+ * Text as it is compared: models type narrow spaces, non-breaking hyphens and curly quotes where a
+ * record has plain ones, and titles are entered by hand.
+ */
+function foldText(text: string): string {
+    return text
+        .replace(/\s+/g, ' ')
+        .replace(/[\u2010-\u2015\u2212]/g, '-')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201c\u201d]/g, '"')
+        .trim()
+        .toLowerCase();
+}
+
+/** Some courses give both a certificate and a badge; Jude enters those under the same title. */
+function findSameCourse<T extends { title: string }>(title: string, items: readonly T[]): T | undefined {
+    return items.find((item) => foldText(item.title) === foldText(title));
+}
+
+function formatBadge(badge: ChatBadge, index: number, certificates: readonly ChatCertificate[]): string {
+    const certificate = findSameCourse(badge.title, certificates);
+    return [
+        `${index + 1}. Title: ${badge.title}`,
+        `Issuer: ${badge.issuer}`,
+        `Type: ${badge.type ?? 'not listed'}`,
+        ...(certificate ? [`Same course as his certificate from ${certificate.issuer}`] : []),
+    ].join(' | ');
 }
 
 function formatList<T>(
@@ -70,6 +107,9 @@ export function formatPortfolioRecords(records: PortfolioRecords): string {
         formatList('Certificates', 'certificates', records.certificates, (certificate, index) =>
             `${index + 1}. Title: ${certificate.title} | Issuer: ${certificate.issuer}`,
         ),
+        formatList('Badges', 'badges', records.badges, (badge, index) =>
+            formatBadge(badge, index, itemsOf(records.certificates)),
+        ),
     ].join('\n\n');
 }
 
@@ -78,9 +118,9 @@ function escapeRegExp(value: string): string {
 }
 
 function mentions(text: string, phrase: string): boolean {
-    const trimmed = phrase.trim();
-    if (trimmed.length < 3) return false;
-    return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(trimmed)}(?![\\p{L}\\p{N}])`, 'iu').test(text);
+    const folded = foldText(phrase);
+    if (folded.length < 3) return false;
+    return new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(folded)}(?![\\p{L}\\p{N}])`, 'u').test(foldText(text));
 }
 
 const TECH_NAMES = TECH_CATEGORIES.flatMap((category) => category.technologies.map((tech) => tech.name));
@@ -96,25 +136,41 @@ const CONTACT_MENTIONS = [
     'Contact form',
 ];
 
-/**
- * Which site sections an answer actually talks about, for the "Jump to" buttons. Deterministic:
- * a section counts only when the answer names one of its real records (or several technologies).
- */
-export function detectAnswerSections(answer: string, records: PortfolioRecords): SiteSectionId[] {
-    const sections = new Set<SiteSectionId>();
-    const items = <T>(result: ChatToolResult<T>): T[] => ('items' in result ? result.items : []);
+const BADGE_WORD = /\bbadges?\b/i;
+// English, and Tagalog/Bisaya "sertipiko".
+const CERTIFICATE_WORD = /certificat|sertipik/i;
 
-    if (items(records.experiences).some((experience) => mentions(answer, experience.title))) {
+/**
+ * Which parts of the site an answer actually talks about, for the "Jump to" buttons. Deterministic:
+ * a part counts only when the answer names one of its real records (or several technologies).
+ * A badge and a certificate can share a title, so the wording decides which of them is meant.
+ */
+export function detectAnswerSections(answer: string, records: PortfolioRecords): JumpTargetId[] {
+    const sections = new Set<JumpTargetId>();
+    const badges = itemsOf(records.badges);
+    const namesBadges = BADGE_WORD.test(answer);
+    const isOnlyAboutBadges = namesBadges && !CERTIFICATE_WORD.test(answer);
+
+    if (itemsOf(records.experiences).some((experience) => mentions(answer, experience.title))) {
         sections.add('experience');
     }
     if (TECH_NAMES.filter((name) => mentions(answer, name)).length >= TECH_MENTIONS_FOR_SECTION) {
         sections.add('techstack');
     }
     if (
-        items(records.projects).some((project) => mentions(answer, project.title)) ||
-        items(records.certificates).some((certificate) => mentions(answer, certificate.title))
+        itemsOf(records.projects).some((project) => mentions(answer, project.title)) ||
+        itemsOf(records.certificates).some(
+            ({ title }) => mentions(answer, title) && !(isOnlyAboutBadges && findSameCourse(title, badges)),
+        )
     ) {
         sections.add('projects');
+    }
+    if (
+        badges.length > 0 &&
+        (mentions(answer, `${BADGES_SECTION.label} section`) ||
+            (namesBadges && badges.some((badge) => mentions(answer, badge.title))))
+    ) {
+        sections.add(BADGES_SECTION.id);
     }
     if (CONTACT_MENTIONS.some((phrase) => mentions(answer, phrase))) {
         sections.add('contact');
