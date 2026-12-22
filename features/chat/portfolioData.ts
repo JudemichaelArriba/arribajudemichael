@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { getPublishedBadges } from '@/features/admin/badges/queries';
 import { getPublishedCertificates } from '@/features/admin/certificates/queries';
 import { getPublicExperiences } from '@/features/admin/experiences/queries';
 import { getPublishedProjects } from '@/features/admin/projects/queries';
@@ -12,6 +13,7 @@ import { getPublishedProjects } from '@/features/admin/projects/queries';
 export const MAX_TOOL_PROJECTS = 20;
 export const MAX_TOOL_EXPERIENCES = 20;
 export const MAX_TOOL_CERTIFICATES = 30;
+export const MAX_TOOL_BADGES = 30;
 
 export interface ChatProject {
     title: string;
@@ -32,6 +34,13 @@ export interface ChatExperience {
 export interface ChatCertificate {
     title: string;
     issuer: string;
+}
+
+export interface ChatBadge {
+    title: string;
+    issuer: string;
+    /** What kind of badge it is, for example "Training badge". */
+    type: string | null;
 }
 
 export type ChatToolResult<T> = { items: T[] } | { unavailable: true };
@@ -93,6 +102,23 @@ export async function listCertificatesForChat(): Promise<ChatToolResult<ChatCert
         };
     } catch (error) {
         logUnavailable('certificates', error);
+        return { unavailable: true };
+    }
+}
+
+/** The verify links stay out: a model can miscopy one, and the Badges section has the real ones. */
+export async function listBadgesForChat(): Promise<ChatToolResult<ChatBadge>> {
+    try {
+        const badges = await getPublishedBadges();
+        return {
+            items: badges.slice(0, MAX_TOOL_BADGES).map((badge) => ({
+                title: badge.title,
+                issuer: badge.issuer,
+                type: badge.label,
+            })),
+        };
+    } catch (error) {
+        logUnavailable('badges', error);
         return { unavailable: true };
     }
 }

@@ -3,6 +3,7 @@ import { detectAnswerSections, formatPortfolioRecords, type PortfolioRecords } f
 jest.mock('@/features/admin/projects/queries', () => ({ getPublishedProjects: jest.fn() }));
 jest.mock('@/features/admin/experiences/queries', () => ({ getPublicExperiences: jest.fn() }));
 jest.mock('@/features/admin/certificates/queries', () => ({ getPublishedCertificates: jest.fn() }));
+jest.mock('@/features/admin/badges/queries', () => ({ getPublishedBadges: jest.fn() }));
 
 const records: PortfolioRecords = {
   projects: {
@@ -28,6 +29,13 @@ const records: PortfolioRecords = {
     ],
   },
   certificates: { items: [{ title: 'Python Essentials 1', issuer: 'Cisco Networking Academy' }] },
+  badges: {
+    items: [
+      { title: 'AWS Cloud Quest: Cloud Practitioner', issuer: 'Amazon Web Services', type: 'Training Badge' },
+      // Same course as the certificate, typed slightly differently.
+      { title: 'Python  essentials 1', issuer: 'Cisco', type: null },
+    ],
+  },
 };
 
 describe('formatPortfolioRecords', () => {
@@ -49,6 +57,26 @@ describe('formatPortfolioRecords', () => {
     expect(block).toMatch(/## Projects\nUnavailable right now\..*Do not list or describe any projects\./);
     expect(block).not.toContain('Admission System');
     expect(block).toContain('## Certificates\nNone published yet.');
+  });
+
+  it('lists badges with their type and links a badge to the certificate from the same course', () => {
+    const lines = formatPortfolioRecords(records).split('\n');
+
+    expect(lines).toContain('## Badges (complete list: 2)');
+    expect(lines).toContain(
+      '1. Title: AWS Cloud Quest: Cloud Practitioner | Issuer: Amazon Web Services | Type: Training Badge',
+    );
+    expect(lines).toContain(
+      '2. Title: Python  essentials 1 | Issuer: Cisco | Type: not listed | Same course as his certificate from Cisco Networking Academy',
+    );
+  });
+
+  it('claims no shared course when the certificates cannot be loaded, and survives missing badges', () => {
+    expect(formatPortfolioRecords({ ...records, certificates: { unavailable: true } })).not.toContain('Same course');
+
+    const block = formatPortfolioRecords({ ...records, badges: { unavailable: true } });
+    expect(block).toMatch(/## Badges\nUnavailable right now\./);
+    expect(block).toContain('Title: Python Essentials 1 | Issuer: Cisco Networking Academy');
   });
 });
 
@@ -86,6 +114,38 @@ describe('detectAnswerSections', () => {
 
   it('ignores invented records', () => {
     expect(detectAnswerSections('He built Kasalo and a Rust portfolio.', records)).toEqual([]);
+  });
+
+  it('leads to Badges when a real badge is called a badge, or for the Badges section itself', () => {
+    expect(
+      detectAnswerSections('He has a training badge: AWS Cloud Quest: Cloud Practitioner.', records),
+    ).toEqual(['badges']);
+    expect(detectAnswerSections('Use the Verify badge link in the Badges section.', records)).toEqual(['badges']);
+  });
+
+  it('tells a badge from the certificate with the same title by the wording', () => {
+    const only = { ...records, badges: { items: [{ title: 'Python Essentials 1', issuer: 'Cisco', type: null }] } };
+
+    expect(detectAnswerSections('His badge is Python Essentials 1.', only)).toEqual(['badges']);
+    expect(detectAnswerSections('He holds the Python Essentials 1 certificate.', only)).toEqual(['projects']);
+    expect(detectAnswerSections('Python Essentials 1 earned him a certificate and a badge.', only)).toEqual([
+      'projects',
+      'badges',
+    ]);
+  });
+
+  it('recognises titles typed with the special spaces, dashes and quotes that models use', () => {
+    expect(detectAnswerSections('\u201cPython Essentials\u202f1\u201d, a certificate from Cisco.', records)).toEqual([
+      'projects',
+    ]);
+    const dashed = { ...records, certificates: { items: [{ title: 'IT Pitching — IT Olympiad', issuer: 'PSITE' }] } };
+    expect(detectAnswerSections('The IT Pitching \u2011 IT\u00a0Olympiad certificate.', dashed)).toEqual(['projects']);
+  });
+
+  it('offers no Badges button for an invented badge or when there is no badge to show', () => {
+    expect(detectAnswerSections('He has a Google Cloud badge.', records)).toEqual([]);
+    expect(detectAnswerSections('See the Badges section.', { ...records, badges: { items: [] } })).toEqual([]);
+    expect(detectAnswerSections('See the Badges section.', { ...records, badges: { unavailable: true } })).toEqual([]);
   });
 
   it('matches whole names only', () => {
