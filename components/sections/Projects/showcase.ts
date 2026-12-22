@@ -23,3 +23,6 @@ export function certificateSummary(certificates: readonly { issuer: string }[]):
     const issuers = new Set(certificates.map(({ issuer }) => issuer.trim().replace(/\s+/g, ' ').toLowerCase()));
     return `${counted(certificates.length, 'certificate')} from ${counted(issuers.size, 'issuer')}.`;
 }
+
+/** "6 badges, verifiable online." */
+export const badgeSummary = (count: number) => `${counted(count, 'badge')}, verifiable online.`;

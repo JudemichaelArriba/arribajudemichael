@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { useGSAP } from '@gsap/react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,6 +10,7 @@ import CertificatePdfPreview from '@/components/ui/CertificatePdfPreview/Certifi
 import type { PublicCertificateDto } from '@/features/admin/certificates/types';
 import { isPreloading } from '@/lib/animations/preloaderHold';
 import { DESKTOP_QUERY, REDUCED_MOTION_QUERY } from '@/lib/breakpoints';
+import { useNearScreen } from '@/lib/useNearScreen';
 
 import ShowcaseState from './ShowcaseState';
 import { FOCUS_RING, MONO_LABEL, certificateSummary } from './showcase';
@@ -23,9 +24,6 @@ const INTRO = 'Courses completed and recognitions received, each with its origin
  * column breakpoints are listed so the motion is rebuilt whenever the number of columns changes.
  */
 const MOTION_CONDITIONS = { any: 'all', reduce: REDUCED_MOTION_QUERY, twoColumns: '(min-width: 640px)', threeColumns: DESKTOP_QUERY };
-
-/** The pages start loading a screen before the grid arrives, so they are usually painted by then. */
-const PREVIEW_LOAD_MARGIN = '100% 0px';
 
 /** Each column further right starts its wipe this much later, as a share of the screen height (%). */
 const COLUMN_LAG = 3;
@@ -51,23 +49,9 @@ export default function CertificateRegister({ certificates, unavailable = false 
     const showCertificates = certificates.length > 0 && !unavailable;
     const itemsKey = showCertificates ? certificates.map((certificate) => certificate.id).join('|') : '';
     const gridRef = useRef<HTMLUListElement>(null);
-    const [loadPreviews, setLoadPreviews] = useState(false);
-
-    // The cells stay clipped shut until their wipe plays, and IntersectionObserver treats clipped
-    // content as off screen, so each preview's own lazy loading would wait for its wipe. The grid
-    // is never clipped: it decides when every page starts loading.
-    useEffect(() => {
-        const grid = gridRef.current;
-        // Without IntersectionObserver each preview already loads straight away by itself.
-        if (loadPreviews || !grid || typeof IntersectionObserver === 'undefined') return;
-        const observer = new IntersectionObserver((entries) => {
-            if (!entries.some((entry) => entry.isIntersecting)) return;
-            setLoadPreviews(true);
-            observer.disconnect();
-        }, { rootMargin: PREVIEW_LOAD_MARGIN });
-        observer.observe(grid);
-        return () => observer.disconnect();
-    }, [loadPreviews, showCertificates]);
+    // The cells are clipped shut until their wipe plays; the grid never is, so it decides when
+    // every page starts loading.
+    const loadPreviews = useNearScreen(gridRef, showCertificates);
 
     useGSAP(
         () => {
@@ -118,7 +102,7 @@ export default function CertificateRegister({ certificates, unavailable = false 
     );
 
     return (
-        <div ref={blockRef} className="mx-auto w-full max-w-7xl px-5 pb-[clamp(3.5rem,7vw,6.5rem)] pt-[clamp(3.5rem,7vw,6rem)] md:px-8">
+        <div ref={blockRef} className="mx-auto w-full max-w-7xl px-5 pt-[clamp(3.5rem,7vw,6rem)] md:px-8">
             <span data-register-line aria-hidden="true" className="block h-px bg-[var(--hairline)]" />
 
             <div className="flex flex-col gap-[1.125rem] pt-[clamp(3rem,6vw,5rem)] lg:flex-row lg:items-end lg:justify-between lg:gap-12">
