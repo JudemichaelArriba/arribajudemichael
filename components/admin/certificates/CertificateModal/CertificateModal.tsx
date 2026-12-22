@@ -435,7 +435,7 @@ export default function CertificateModal({
                                                 Credential details
                                             </h3>
                                             <p className="mt-1 text-xs text-[var(--muted)]/48">
-                                                Public title, issuer, and ordering.
+                                                Public title and issuer.
                                             </p>
                                         </div>
                                         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />

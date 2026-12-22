@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     Award,
+    BadgeCheck,
     BarChart3,
     BriefcaseBusiness,
     ChevronDown,
@@ -90,6 +91,12 @@ const SECTION_ITEMS: readonly SectionNavigationItem[] = [
         label: 'Certificates',
         icon: Award,
         href: '/dashboard/certificates',
+    },
+    {
+        id: 'badges',
+        label: 'Badges',
+        icon: BadgeCheck,
+        href: '/dashboard/badges',
     },
 ];
 

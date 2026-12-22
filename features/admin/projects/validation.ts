@@ -1,3 +1,9 @@
+import {
+    IMAGE_SIGNATURE_BYTES,
+    getImageExtension,
+    hasMatchingImageSignature,
+    type ImageExtension,
+} from '@/lib/security/imageSignature';
 import type { ProjectFieldErrors } from './types';
 
 export const MAX_PROJECT_IMAGE_BYTES = 3 * 1024 * 1024;
@@ -18,7 +24,7 @@ export interface ValidatedProjectInput {
     githubUrl: string | null;
     isPublished: boolean;
     image: File | null;
-    imageExtension: 'png' | 'jpg' | 'webp' | null;
+    imageExtension: ImageExtension | null;
 }
 
 export type ProjectValidationResult =
@@ -103,35 +109,6 @@ function normalizeGithubUrl(value: string, errors: ProjectFieldErrors): string |
     }
 }
 
-function getImageExtension(mimeType: string): ValidatedProjectInput['imageExtension'] {
-    if (mimeType === 'image/png') return 'png';
-    if (mimeType === 'image/jpeg') return 'jpg';
-    if (mimeType === 'image/webp') return 'webp';
-    return null;
-}
-
-function hasMatchingImageSignature(bytes: Uint8Array, mimeType: ProjectImageMimeType): boolean {
-    if (mimeType === 'image/png') {
-        const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-        return png.every((byte, index) => bytes[index] === byte);
-    }
-
-    if (mimeType === 'image/jpeg') {
-        return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-    }
-
-    return (
-        bytes[0] === 0x52 &&
-        bytes[1] === 0x49 &&
-        bytes[2] === 0x46 &&
-        bytes[3] === 0x46 &&
-        bytes[8] === 0x57 &&
-        bytes[9] === 0x45 &&
-        bytes[10] === 0x42 &&
-        bytes[11] === 0x50
-    );
-}
-
 export function slugifyProjectTitle(value: string): string {
     return value
         .normalize('NFKD')
@@ -182,12 +159,13 @@ export async function validateProjectFormData(
         } else if (image.size > MAX_PROJECT_IMAGE_BYTES) {
             fieldErrors.image = 'Image size must not exceed 5 MiB.';
         } else {
-            imageExtension = getImageExtension(image.type);
+            const mimeType = image.type as ProjectImageMimeType;
+            imageExtension = getImageExtension(mimeType);
 
             if (options.inspectImageSignature !== false) {
                 try {
-                    const header = new Uint8Array(await image.slice(0, 16).arrayBuffer());
-                    if (!hasMatchingImageSignature(header, image.type as ProjectImageMimeType)) {
+                    const header = new Uint8Array(await image.slice(0, IMAGE_SIGNATURE_BYTES).arrayBuffer());
+                    if (!hasMatchingImageSignature(header, mimeType)) {
                         fieldErrors.image = 'The selected file does not match its image type.';
                         imageExtension = null;
                     }
