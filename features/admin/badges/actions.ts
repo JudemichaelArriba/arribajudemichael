@@ -1,11 +1,12 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 import { requireUser } from '@/lib/auth/requireUser';
 import type { ImageExtension } from '@/lib/security/imageSignature';
 import { createClient } from '@/lib/supabase/server';
+import { BADGES_CACHE_TAG } from './queries';
 import type {
     BadgeActionState,
     BadgeFieldErrors,
@@ -50,6 +51,12 @@ function logMutationFailure(
     console.error(`[badges/${operation}] Operation failed.`, {
         code: getErrorCode(error),
     });
+}
+
+function revalidateBadges() {
+    updateTag(BADGES_CACHE_TAG);
+    revalidatePath('/');
+    revalidatePath('/dashboard/badges');
 }
 
 async function removeBadgeImage(
@@ -136,7 +143,7 @@ export async function createBadge(
         );
     }
 
-    revalidatePath('/dashboard/badges');
+    revalidateBadges();
     return nextState(previousState, 'success', 'Badge created successfully.');
 }
 
@@ -209,7 +216,7 @@ export async function updateBadge(
         await removeBadgeImage(supabase, badgeId, existingBadge.image_path);
     }
 
-    revalidatePath('/dashboard/badges');
+    revalidateBadges();
     return nextState(previousState, 'success', 'Badge updated successfully.');
 }
 
@@ -243,6 +250,6 @@ export async function deleteBadge(
 
     await removeBadgeImage(supabase, badgeId, deletedBadge.image_path);
 
-    revalidatePath('/dashboard/badges');
+    revalidateBadges();
     return nextState(previousState, 'success', 'Badge deleted successfully.');
 }

@@ -1,4 +1,4 @@
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 import { requireUser } from '@/lib/auth/requireUser';
 import { createClient } from '@/lib/supabase/server';
@@ -6,7 +6,11 @@ import { createBadge, deleteBadge, updateBadge } from '../actions';
 import type { BadgeActionState } from '../types';
 import { validateBadgeFormData } from '../validation';
 
-jest.mock('next/cache', () => ({ revalidatePath: jest.fn() }));
+jest.mock('next/cache', () => ({
+  revalidatePath: jest.fn(),
+  unstable_cache: jest.fn((callback: unknown) => callback),
+  updateTag: jest.fn(),
+}));
 jest.mock('@/lib/auth/requireUser', () => ({ requireUser: jest.fn() }));
 jest.mock('@/lib/supabase/server', () => ({ createClient: jest.fn() }));
 jest.mock('../validation', () => ({
@@ -48,6 +52,12 @@ function query(result: { data?: unknown; error: unknown }) {
     select: jest.fn().mockReturnThis(),
     update: jest.fn().mockReturnThis(),
   };
+}
+
+function expectPublicSiteRefreshed() {
+  expect(updateTag).toHaveBeenCalledWith('badges');
+  expect(revalidatePath).toHaveBeenCalledWith('/');
+  expect(revalidatePath).toHaveBeenCalledWith('/dashboard/badges');
 }
 
 function client(...queries: ReturnType<typeof query>[]) {
@@ -96,7 +106,7 @@ describe('badge actions', () => {
     expect(row.image_path).toBe(upload.mock.calls[0][0]);
     expect(row.image_path).toMatch(new RegExp(`^${String(row.id)}/[0-9a-f-]{36}\\.png$`));
     expect(row).not.toHaveProperty('display_order');
-    expect(revalidatePath).toHaveBeenCalledWith('/dashboard/badges');
+    expectPublicSiteRefreshed();
   });
 
   it('removes the uploaded image when the badge cannot be created', async () => {
@@ -120,6 +130,7 @@ describe('badge actions', () => {
     const result = await updateBadge(BADGE_ID, INITIAL_STATE, new FormData());
 
     expect(result.status).toBe('error');
+    expect(updateTag).not.toHaveBeenCalled();
     expect(remove.mock.calls).toEqual([[[upload.mock.calls[0][0]]]]);
   });
 
@@ -131,6 +142,7 @@ describe('badge actions', () => {
     const result = await updateBadge(BADGE_ID, INITIAL_STATE, new FormData());
 
     expect(result.status).toBe('success');
+    expectPublicSiteRefreshed();
     expect(remove.mock.calls).toEqual([[[OLD_IMAGE]]]);
     expect(saved.maybeSingle.mock.invocationCallOrder[0]).toBeLessThan(remove.mock.invocationCallOrder[0]);
   });
@@ -139,6 +151,7 @@ describe('badge actions', () => {
     const deletion = query({ data: { id: BADGE_ID, image_path: OLD_IMAGE }, error: null });
     const own = client(deletion);
     await expect(deleteBadge(BADGE_ID, INITIAL_STATE, new FormData())).resolves.toMatchObject({ status: 'success' });
+    expectPublicSiteRefreshed();
     expect(own.remove).toHaveBeenCalledWith([OLD_IMAGE]);
     expect(deletion.maybeSingle.mock.invocationCallOrder[0]).toBeLessThan(own.remove.mock.invocationCallOrder[0]);
 

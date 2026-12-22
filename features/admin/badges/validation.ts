@@ -60,30 +60,23 @@ function validateRequiredText(
     }
 }
 
-/** Issuers host badges on many sites, so any public HTTPS address is allowed. */
-function normalizeVerifyUrl(value: string, errors: BadgeFieldErrors): string | null {
-    if (!value) return null;
+/**
+ * The normalized verify link, or null when it is not a plain public HTTPS address. Issuers host
+ * badges on many sites, so any hostname is allowed.
+ */
+export function parseBadgeVerifyUrl(value: string): string | null {
+    if (!URL.canParse(value)) return null;
 
-    try {
-        const url = new URL(value);
-        const normalized = url.toString();
+    const url = new URL(value);
+    const normalized = url.toString();
+    const isPublicHttps = url.protocol === 'https:'
+        && !url.username
+        && !url.password
+        && !url.port
+        && url.hostname.includes('.')
+        && normalized.length <= BADGE_VERIFY_URL_MAX_LENGTH;
 
-        if (
-            url.protocol !== 'https:' ||
-            url.username ||
-            url.password ||
-            url.port ||
-            !url.hostname.includes('.') ||
-            normalized.length > BADGE_VERIFY_URL_MAX_LENGTH
-        ) {
-            throw new Error('Invalid verify URL');
-        }
-
-        return normalized;
-    } catch {
-        errors.verifyUrl = 'Enter a valid HTTPS link to the public badge page.';
-        return null;
-    }
+    return isPublicHttps ? normalized : null;
 }
 
 export function isBadgeId(value: string): boolean {
@@ -152,8 +145,10 @@ export async function validateBadgeFormData(
     }
 
     const verifyUrlValue = readText(formData, 'verifyUrl');
-    const verifyUrl = normalizeVerifyUrl(verifyUrlValue, fieldErrors);
-    if (isPublished && !verifyUrlValue) {
+    const verifyUrl = parseBadgeVerifyUrl(verifyUrlValue);
+    if (verifyUrlValue && !verifyUrl) {
+        fieldErrors.verifyUrl = 'Enter a valid HTTPS link to the public badge page.';
+    } else if (isPublished && !verifyUrlValue) {
         fieldErrors.verifyUrl = 'A verify link is required before publishing.';
     }
 
