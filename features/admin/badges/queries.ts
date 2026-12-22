@@ -29,12 +29,7 @@ function toPublicBadge(badge: PublicBadgeRow, supabase: SupabaseClient<Database>
     const imageUrl = getBadgeImageUrl(supabase, badge);
     const verifyUrl = badge.verify_url ? parseBadgeVerifyUrl(badge.verify_url) : null;
 
-    if (!imageUrl || !verifyUrl) {
-        console.error('[badges/public] Published badge cannot be shown.', {
-            code: imageUrl ? 'invalid_verify_url' : 'invalid_image_path',
-        });
-        return null;
-    }
+    if (!imageUrl || !verifyUrl) return null;
 
     return {
         id: badge.id,
@@ -61,12 +56,6 @@ function toAdminBadge(badge: Badge, supabase: SupabaseClient<Database>): AdminBa
     };
 }
 
-function logReadFailure(scope: 'public' | 'admin', error: { code?: string | null }) {
-    console.error(`[badges/${scope}] Badge query failed.`, {
-        code: error.code ?? 'unknown',
-    });
-}
-
 const getCachedPublishedBadges = unstable_cache(
     async (): Promise<PublicBadgeDto[]> => {
         const { url, publishableKey } = getSupabasePublicConfig();
@@ -84,10 +73,7 @@ const getCachedPublishedBadges = unstable_cache(
             .eq('is_published', true)
             .order('display_order', { ascending: true });
 
-        if (error) {
-            logReadFailure('public', error);
-            throw new Error('Published badges are unavailable.');
-        }
+        if (error) throw new Error('Published badges are unavailable.');
 
         return data.flatMap((badge) => {
             const mapped = toPublicBadge(badge, supabase);
@@ -110,7 +96,9 @@ export async function getAdminBadges(): Promise<AdminBadgeDto[]> {
         .order('display_order', { ascending: true });
 
     if (error) {
-        logReadFailure('admin', error);
+        console.error('[badges/admin] Badge query failed.', {
+            code: error.code ?? 'unknown',
+        });
         throw new Error('Admin badges are unavailable.');
     }
 

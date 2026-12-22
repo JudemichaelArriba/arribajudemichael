@@ -35,14 +35,6 @@ function client(result: { data: unknown; error: unknown }) {
 }
 
 describe('getPublishedBadges', () => {
-  let log: jest.SpyInstance;
-
-  beforeEach(() => {
-    log = jest.spyOn(console, 'error').mockImplementation(() => undefined);
-  });
-
-  afterEach(() => log.mockRestore());
-
   it('asks for published badges only and returns only what visitors need', async () => {
     const query = client({ data: [ROW], error: null });
 
@@ -71,13 +63,11 @@ describe('getPublishedBadges', () => {
     client({ data: [{ ...ROW, ...broken }, ROW], error: null });
 
     await expect(getPublishedBadges()).resolves.toHaveLength(1);
-    expect(log).toHaveBeenCalledTimes(1);
   });
 
-  it('throws when the query fails, so a failure is never cached, and logs only its code', async () => {
+  it('throws when the query fails, so a failure is never cached', async () => {
     client({ data: null, error: { code: 'db', message: 'secret detail' } });
 
     await expect(getPublishedBadges()).rejects.toThrow('Published badges are unavailable.');
-    expect(JSON.stringify(log.mock.calls)).not.toContain('secret detail');
   });
 });

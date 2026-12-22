@@ -12,8 +12,8 @@ import { useBadgeLoop } from './useBadgeLoop';
 
 const INTRO = 'Digital credentials. Each one opens its public record from the issuer.';
 
-/** The widest a badge picture is ever shown. */
-const PICTURE_SIZES = '160px';
+/** Twice the widest a badge picture is shown (112px): the small lettering inside blurs otherwise. */
+const PICTURE_SIZES = '224px';
 
 interface BadgeListProps {
     badges: PublicBadgeDto[];
@@ -28,7 +28,7 @@ function BadgeList({ badges, loadPictures, isCopy = false }: BadgeListProps) {
             data-badges-list={isCopy ? undefined : ''}
             aria-label={isCopy ? undefined : 'Badges'}
             aria-hidden={isCopy || undefined}
-            className="flex flex-wrap gap-x-[clamp(2rem,4vw,3.5rem)] group-data-moving/line:flex-none group-data-moving/line:flex-nowrap group-data-moving/line:gap-x-0"
+            className="flex flex-wrap gap-x-[clamp(2rem,3.5vw,3rem)] group-data-moving/line:flex-none group-data-moving/line:flex-nowrap group-data-moving/line:gap-x-0"
         >
             {badges.map((badge) => (
                 <li key={badge.id} className="flex min-w-0 group-data-moving/line:flex-none">
@@ -39,10 +39,10 @@ function BadgeList({ badges, loadPictures, isCopy = false }: BadgeListProps) {
                         rel="noopener noreferrer"
                         tabIndex={isCopy ? -1 : undefined}
                         draggable={false}
-                        className={`group/badge flex min-w-0 items-center gap-[clamp(1.1rem,2vw,2rem)] py-[clamp(1.5rem,3vw,2.5rem)] text-[var(--text)] transition-opacity duration-[400ms] [perspective:900px] group-data-moving/line:px-[clamp(1.75rem,3.6vw,3.5rem)] motion-reduce:transition-none [@media(hover:hover)]:group-has-[a:hover]/line:[&:not(:hover)]:opacity-30 ${FOCUS_RING} focus-visible:ring-inset`}
+                        className={`flex min-w-0 items-center gap-[clamp(1rem,1.7vw,1.5rem)] py-[clamp(1.25rem,2.3vw,2rem)] text-[var(--text)] transition-opacity duration-[400ms] group-data-moving/line:px-[clamp(1.5rem,2.8vw,2.5rem)] motion-reduce:transition-none [@media(hover:hover)]:group-has-[a:hover]/line:[&:not(:hover)]:opacity-30 ${FOCUS_RING} focus-visible:ring-inset`}
                     >
                         {/* The title beside it says the same, so the picture has no text of its own. */}
-                        <span className="relative block aspect-[29/32] w-[clamp(6rem,11vw,10rem)] flex-none transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-safe:group-hover/badge:[transform:rotateY(-14deg)_scale(1.05)] motion-reduce:transition-none">
+                        <span className="relative block aspect-[29/32] w-[clamp(5rem,7.8vw,7rem)] flex-none">
                             <Image
                                 src={badge.imageUrl}
                                 alt=""
@@ -53,14 +53,14 @@ function BadgeList({ badges, loadPictures, isCopy = false }: BadgeListProps) {
                                 className="select-none object-contain"
                             />
                         </span>
-                        <span className="grid min-w-0 justify-items-start gap-2.5">
+                        <span className="grid min-w-0 justify-items-start gap-2">
                             <span className={MONO_LABEL}>
                                 {badge.label ? `${badge.issuer} · ${badge.label}` : badge.issuer}
                             </span>
-                            <h4 className="max-w-[24em] font-[family-name:var(--font-hero)] text-[clamp(1.4rem,2.5vw,2.25rem)] font-normal leading-[1.08] tracking-[-0.02em] [overflow-wrap:anywhere] [text-wrap:balance]">
+                            <h4 className="max-w-[24em] font-[family-name:var(--font-hero)] text-[clamp(1.2rem,1.95vw,1.75rem)] font-normal leading-[1.15] tracking-[-0.015em] [overflow-wrap:anywhere] [text-wrap:balance]">
                                 {badge.title}
                             </h4>
-                            <span className="mt-1.5 inline-flex items-center gap-2 border-b border-current pb-1 font-mono text-[11px] font-bold uppercase leading-normal tracking-[0.12em]">
+                            <span className="mt-1 inline-flex items-center gap-2 border-b border-current pb-1 font-mono text-[11px] font-bold uppercase leading-normal tracking-[0.12em]">
                                 Verify badge
                                 <ArrowUpRight aria-hidden="true" size={13} strokeWidth={2} />
                             </span>
