@@ -1,9 +1,10 @@
 import { act, render, screen, within } from '@testing-library/react';
 
 import Projects from '../Projects';
+import type { PublicBadgeDto } from '@/features/admin/badges/types';
 import type { PublicCertificateDto } from '@/features/admin/certificates/types';
 import type { PublicProjectDto } from '@/features/admin/projects/types';
-import { certificateSummary, sideOf } from '../showcase';
+import { badgeSummary, certificateSummary, sideOf } from '../showcase';
 
 // Motion and PDF rendering are out of scope here; only structure and behaviour are tested.
 jest.mock('@gsap/react', () => ({ useGSAP: jest.fn() }));
@@ -25,6 +26,10 @@ const PROJECTS: PublicProjectDto[] = [
 const CERTIFICATES: PublicCertificateDto[] = [
   { id: 'c1', title: 'Python Essentials 1', issuer: 'Cisco Networking Academy', pdfUrl: 'https://cdn.example/c1.pdf', updatedAt: '2026-10-01T00:00:00Z' },
   { id: 'c2', title: 'Programmer of the Year', issuer: 'Aces Tagum College, Inc.', pdfUrl: 'https://cdn.example/c2.pdf', updatedAt: '2026-10-01T00:00:00Z' },
+];
+const BADGES: PublicBadgeDto[] = [
+  { id: 'b1', title: 'Cloud Quest', issuer: 'Amazon Web Services', label: 'Training badge', imageUrl: 'https://cdn.example/b1.png', verifyUrl: 'https://www.credly.com/badges/b1' },
+  { id: 'b2', title: 'Git Basics', issuer: 'GitHub', label: null, imageUrl: 'https://cdn.example/b2.png', verifyUrl: 'https://www.credly.com/badges/b2' },
 ];
 
 function expectNewTab(link: HTMLElement) {
@@ -154,6 +159,82 @@ describe('Certificate register', () => {
     expect(screen.getByText('Certificates are temporarily unavailable.')).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Certificates' })).not.toBeInTheDocument();
     expect(within(projectList()).getAllByRole('listitem')).toHaveLength(3);
+  });
+});
+
+describe('Badge line', () => {
+  const badgeList = () => screen.getByRole('list', { name: 'Badges' });
+
+  it('is left out entirely while there are no badges', () => {
+    render(<Projects projects={PROJECTS} certificates={CERTIFICATES} />);
+
+    expect(screen.queryByText('Badges')).not.toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Certificates' })).toBeInTheDocument();
+  });
+
+  it('makes each badge one link to its public record, named by what it shows', () => {
+    render(<Projects projects={PROJECTS} certificates={CERTIFICATES} badges={BADGES} />);
+
+    expect(screen.getByRole('heading', { level: 3, name: '2 badges, verifiable online.' })).toBeInTheDocument();
+    const [labelled, plain] = within(badgeList()).getAllByRole('link');
+    expect(labelled).toHaveAttribute('href', 'https://www.credly.com/badges/b1');
+    expectNewTab(labelled);
+    expect(labelled).toHaveAccessibleName('Amazon Web Services · Training badge Cloud Quest Verify badge (opens in a new tab)');
+    expect(plain).toHaveAccessibleName('GitHub Git Basics Verify badge (opens in a new tab)');
+  });
+
+  describe('when measured', () => {
+    const originalObserver = global.ResizeObserver;
+    let restore: (() => void)[] = [];
+
+    /** jsdom has no layout: every badge is `itemWidth` wide on a screen `screenWidth` wide. */
+    function layout(itemWidth: number, screenWidth: number) {
+      global.ResizeObserver = class {
+        constructor(private callback: () => void) {}
+        observe() { this.callback(); }
+        unobserve() {}
+        disconnect() {}
+      } as unknown as typeof ResizeObserver;
+      const width = jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(screenWidth);
+      const box = jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+        return { width: itemWidth * (this.tagName === 'UL' ? this.children.length : 1) } as DOMRect;
+      });
+      restore = [() => width.mockRestore(), () => box.mockRestore()];
+    }
+
+    afterEach(() => {
+      restore.forEach((run) => run());
+      global.ResizeObserver = originalObserver;
+    });
+
+    it('stands still while a badge would meet its own copy on screen', () => {
+      layout(600, 1000);
+      render(<Projects projects={[]} badges={BADGES} />);
+
+      expect(document.querySelector('[data-badges-line]')).not.toHaveAttribute('data-moving');
+      expect(document.querySelectorAll('[data-badges-track] > ul')).toHaveLength(1);
+    });
+
+    it('travels once the badges fill the screen, with a copy nobody hears or tabs to', () => {
+      layout(600, 390);
+      render(<Projects projects={[]} badges={BADGES} />);
+
+      expect(document.querySelector('[data-badges-line]')).toHaveAttribute('data-moving');
+      const copy = document.querySelector('[data-badges-track] > ul[aria-hidden="true"]') as HTMLElement;
+      const links = Array.from(copy.querySelectorAll('a'));
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(BADGES.map(({ verifyUrl }) => verifyUrl));
+      links.forEach((link) => expect(link).toHaveAttribute('tabindex', '-1'));
+      // Screen readers still meet each badge once.
+      expect(within(badgeList()).getAllByRole('link')).toHaveLength(2);
+      expect(screen.getAllByRole('link', { name: /verify badge/i })).toHaveLength(2);
+    });
+  });
+});
+
+describe('badgeSummary', () => {
+  it('uses the singular for one', () => {
+    expect(badgeSummary(1)).toBe('1 badge, verifiable online.');
+    expect(badgeSummary(6)).toBe('6 badges, verifiable online.');
   });
 });
 

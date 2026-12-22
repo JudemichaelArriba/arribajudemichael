@@ -7,6 +7,7 @@ import { useGSAP } from '@gsap/react';
 import { usePreloaderReady } from '@/components/loader/Preloader';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import CursorGrid from '@/components/ui/CursorGrid/CursorGrid';
+import { rampSpeed } from '@/lib/animations/rampSpeed';
 
 const GRID_COLOR: Record<'light' | 'dark', string> = {
     light: '#141414',
@@ -27,20 +28,6 @@ const ROLES = [
 // Four passes of the list: the second half is identical to the first, so a
 // -50% translation loops seamlessly.
 const MARQUEE_ITEMS = [...ROLES, ...ROLES, ...ROLES, ...ROLES];
-
-/**
- * Eases the carousel to a halt and back rather than calling pause()/resume() —
- * a hard stop mid-travel is what made the hover feel like a snag.
- */
-function rampMarquee(tween: gsap.core.Tween | null, value: number) {
-    if (!tween) return;
-    gsap.to(tween, {
-        timeScale: value,
-        duration: value === 0 ? 0.45 : 0.7,
-        ease: value === 0 ? 'power3.out' : 'power2.inOut',
-        overwrite: true,
-    });
-}
 
 export default function Home() {
     const sectionRef = useRef<HTMLElement>(null);
@@ -258,8 +245,8 @@ export default function Home() {
                         {MARQUEE_ITEMS.map((role, index) => (
                             <span key={`${role}-${index}`} className="group/role flex shrink-0 items-center">
                                 <span
-                                    onPointerEnter={() => rampMarquee(marqueeTweenRef.current, 0)}
-                                    onPointerLeave={() => rampMarquee(marqueeTweenRef.current, 1)}
+                                    onPointerEnter={() => rampSpeed(marqueeTweenRef.current, 0)}
+                                    onPointerLeave={() => rampSpeed(marqueeTweenRef.current, 1)}
                                     className="inline-block origin-center cursor-default px-7 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.28em] text-[var(--faint)] transition-[transform,color,letter-spacing] duration-[450ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform group-hover/role:scale-[1.16] group-hover/role:tracking-[0.34em] group-hover/role:text-[var(--text)] motion-reduce:transition-none motion-reduce:group-hover/role:scale-100 md:px-10 md:text-[12px]"
                                 >
                                     {role}

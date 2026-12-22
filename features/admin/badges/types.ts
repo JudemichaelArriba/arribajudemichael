@@ -4,6 +4,16 @@ export type Badge = Database['public']['Tables']['badges']['Row'];
 export type BadgeInsert = Database['public']['Tables']['badges']['Insert'];
 export type BadgeUpdate = Database['public']['Tables']['badges']['Update'];
 
+/** What visitors may see. Published badges always have a picture and a verify link. */
+export interface PublicBadgeDto {
+    id: string;
+    title: string;
+    issuer: string;
+    label: string | null;
+    imageUrl: string;
+    verifyUrl: string;
+}
+
 export interface AdminBadgeDto {
     id: string;
     title: string;

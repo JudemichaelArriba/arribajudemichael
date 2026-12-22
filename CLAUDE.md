@@ -38,7 +38,7 @@ components/
     AboutMe/             -> AboutSection.tsx (server) -> AboutMe.tsx (statement + tags) + GitHubActivity.tsx (contribution calendar)
     Experience/          -> Experience.tsx (minimal stacked list + replayable GSAP)
     TechStack/           -> TechStack.tsx + keyboard/ (R3F 3D keyboard: layout/palette/build/controller/KeyboardCanvas)
-    Projects/            -> Projects.tsx (server) shell: ProjectScreens + useScreensMotion (3D browser windows), then CertificateRegister (hairline grid)
+    Projects/            -> Projects.tsx (server) shell: ProjectScreens + useScreensMotion (3D browser windows), then CertificateRegister (hairline grid) and BadgeLoop + useBadgeLoop (badge line)
     Contact/             -> Contact.tsx (static form + replayable GSAP reveal)
   ui/                    -> Reusable UI (PDF preview, cursor, cursor grid, Turnstile, navigation styles)
     CertificatePdfPreview/ -> Lazy PDF.js first-page canvas renderer
@@ -51,8 +51,9 @@ lib/
   site.ts                -> Shared typed navigation and contact destinations
   useActiveSection.ts    -> Scroll detection hook
   useMediaQuery.ts       -> SSR-safe media query hook; breakpoints.ts holds the shared queries
+  useNearScreen.ts       -> True once an element is within a screen of the viewport (loads content that a reveal keeps clipped)
   techStack.ts           -> Tech Stack names shared by the section, the keyboard and the chat profile
-  animations/            -> Preloader (painter, worker, glyphs, holds), primeStagger, resyncAfterRefresh, scrollRestore
+  animations/            -> Preloader (painter, worker, glyphs, holds), primeStagger, rampSpeed, resyncAfterRefresh, scrollRestore
 
 features/
   analytics/             -> Shared limits/activity, client delta state, server session logic
@@ -77,7 +78,8 @@ public/
 - **Three.js + @react-three/fiber** - the Tech Stack keyboard is the only WebGL on the site
 - **Dynamic showcase boundary** - Projects and Certificates are queried independently on the server and passed to the existing animated client showcase as serialized DTOs.
 - **Certificate feature boundary** - `features/admin/certificates/` owns generated-type aliases, DTOs, validation, public/admin queries, and authenticated metadata Server Actions.
-- **Badges** - `features/admin/badges/` and `/dashboard/badges` manage digital badges (title, issuer, optional type, image, verify link). They are admin-only for now: RLS already lets visitors read published rows, but no public page or chat record reads them until the public badges section (the chosen "Loop" design) is built. Images go to the public `badge-images` bucket at `<badge id>/<uuid>.<png|webp>`, a new path per upload, PNG/WebP up to 2 MiB. Never allow SVG: it can carry scripts. Verify links are HTTPS only, with no username, password or port. `lib/security/imageSignature.ts` is the shared check that a file's first bytes match its claimed type.
+- **Badges** - `features/admin/badges/` and `/dashboard/badges` manage digital badges (title, issuer, optional type, image, verify link). Visitors see published ones through `getPublishedBadges()` (publishable key, RLS, cached under `BADGES_CACHE_TAG`, which every admin change refreshes); rows without a valid picture or link are skipped. The chat does not read badges. Images go to the public `badge-images` bucket at `<badge id>/<uuid>.<png|webp>`, a new path per upload, PNG/WebP up to 2 MiB. Never allow SVG: it can carry scripts. Verify links are HTTPS only, with no username, password or port. `lib/security/imageSignature.ts` is the shared check that a file's first bytes match its claimed type.
+- **Badge line** - the "Loop" design, below the certificates (`BadgeLoop`, motion in `useBadgeLoop`): one full-width line between two hairlines. With no published badges, or when they cannot be loaded, it is left out entirely. A few badges stand still, aligned with the page content and wrapping. The line travels (60px/s, `data-moving`) only when one pass is at least a screen longer than the widest badge, so a badge never meets its own copy on screen: this is measured, never a fixed count. The second copy is clickable but `aria-hidden` with `tabIndex={-1}`. The line eases to a stop (`rampSpeed`, shared with the hero roles) while a pointer, a finger or keyboard focus is on it, pauses off screen, and stands still with reduced motion. It uses `overflow-clip`, not `overflow-hidden`, which would scroll to a focused link under the animation. The travel runs in a plain layout effect, not `useGSAP`, which would reset the position before it can be kept across a resize. Clipped content counts as off screen, so pictures start loading through `useNearScreen` (shared with the certificate register).
 - **Automatic numbering** - the database owns `display_order` for projects, experiences, certificates and badges (`supabase/migrations/20261222010000_automatic_display_order.sql`): triggers give a new experience number 1 and put the others last, close gaps after a delete, and a unique constraint refuses duplicates. Never send `display_order` from the app or add a field for it. Numbers count drafts; public numbering comes from the position in the published list. The `*_set_updated_at` triggers list their content columns so that renumbering leaves `updated_at` (and the certificate PDF URLs built from it) alone: add any new content column to that list.
 - **PDF-only credentials** - The authenticated browser uploads directly to `certificate-files/certificates/<uuid>/certificate.pdf`; Server Actions derive and verify that path, and public cards lazily render page 1 through `CertificatePdfPreview`.
 - **Local PDF.js runtime** - `pdfjs-dist` worker and WASM assets are synchronized into ignored `public/vendor/pdfjs/` before `dev` and `build`. Never add CDN workers or duplicate preview images.
