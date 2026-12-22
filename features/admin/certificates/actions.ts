@@ -244,7 +244,6 @@ export async function createCertificate(
         title: validation.data.title,
         issuer: validation.data.issuer,
         slug: validation.data.slug,
-        display_order: validation.data.displayOrder,
         is_published: validation.data.isPublished,
         pdf_path: shouldInspectPdf && storedPdf.valid
             ? getCertificatePdfPath(certificateId)
@@ -324,7 +323,6 @@ export async function updateCertificate(
         title: validation.data.title,
         issuer: validation.data.issuer,
         slug: validation.data.slug,
-        display_order: validation.data.displayOrder,
         is_published: validation.data.isPublished,
         pdf_path: nextPdfPath,
     };

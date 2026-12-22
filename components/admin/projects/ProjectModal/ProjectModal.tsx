@@ -35,6 +35,7 @@ import type {
 import {
     MAX_PROJECT_IMAGE_BYTES,
     MAX_PROJECT_TAGS,
+    PROJECT_IMAGE_SIZE_LIMIT,
     slugifyProjectTitle,
     validateProjectFormData,
 } from '@/features/admin/projects/validation';
@@ -282,7 +283,7 @@ export default function ProjectModal({
         if (image.size > MAX_PROJECT_IMAGE_BYTES) {
             setClientErrors((current) => ({
                 ...current,
-                image: 'Image size must not exceed 5 MiB.',
+                image: `Image size must not exceed ${PROJECT_IMAGE_SIZE_LIMIT}.`,
             }));
             return false;
         }
@@ -551,7 +552,7 @@ export default function ProjectModal({
                                                 Project details
                                             </h3>
                                             <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]/48">
-                                                Core content and portfolio ordering.
+                                                Core content shown in the portfolio.
                                             </p>
                                         </div>
                                     </div>
@@ -590,7 +591,7 @@ export default function ProjectModal({
                                             {renderError('slug')}
                                         </label>
 
-                                        <label className="block min-w-0">
+                                        <label className="block min-w-0 sm:col-span-2">
                                             <span className={LABEL_CLASS}>Category</span>
                                             <input
                                                 name="category"
@@ -603,23 +604,6 @@ export default function ProjectModal({
                                                 className={`${FIELD_CLASS} mt-2`}
                                             />
                                             {renderError('category')}
-                                        </label>
-
-                                        <label className="block min-w-0">
-                                            <span className={LABEL_CLASS}>Display order</span>
-                                            <input
-                                                name="displayOrder"
-                                                type="number"
-                                                defaultValue={project?.displayOrder ?? 0}
-                                                onInput={() => clearFieldError('displayOrder')}
-                                                required
-                                                min={0}
-                                                step={1}
-                                                aria-invalid={Boolean(getFieldError('displayOrder'))}
-                                                aria-describedby={getFieldError('displayOrder') ? 'project-displayOrder-error' : undefined}
-                                                className={`${FIELD_CLASS} mt-2 tabular-nums`}
-                                            />
-                                            {renderError('displayOrder')}
                                         </label>
                                     </div>
 
@@ -748,7 +732,7 @@ export default function ProjectModal({
                                                     Drop a project image here
                                                 </p>
                                                 <p className="mt-1 text-xs text-[var(--muted)]/46">
-                                                    PNG, JPEG, or WebP up to 5 MiB
+                                                    PNG, JPEG, or WebP up to {PROJECT_IMAGE_SIZE_LIMIT}
                                                 </p>
                                             </div>
                                         )}

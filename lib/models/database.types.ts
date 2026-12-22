@@ -127,6 +127,45 @@ export type Database = {
         }
         Relationships: []
       }
+      badges: {
+        Row: {
+          created_at: string
+          display_order: number
+          id: string
+          image_path: string | null
+          is_published: boolean
+          issuer: string
+          label: string | null
+          title: string
+          updated_at: string
+          verify_url: string | null
+        }
+        Insert: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_path?: string | null
+          is_published?: boolean
+          issuer: string
+          label?: string | null
+          title: string
+          updated_at?: string
+          verify_url?: string | null
+        }
+        Update: {
+          created_at?: string
+          display_order?: number
+          id?: string
+          image_path?: string | null
+          is_published?: boolean
+          issuer?: string
+          label?: string | null
+          title?: string
+          updated_at?: string
+          verify_url?: string | null
+        }
+        Relationships: []
+      }
       certificates: {
         Row: {
           created_at: string

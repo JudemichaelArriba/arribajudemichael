@@ -24,7 +24,6 @@ function validProjectForm(): FormData {
   return setFields({
     category: 'Web application',
     description: 'A production portfolio project.',
-    displayOrder: '2',
     githubUrl: 'https://www.github.com/jude/project#readme',
     imageAlt: 'Project dashboard',
     isPublished: 'false',
@@ -36,7 +35,6 @@ function validProjectForm(): FormData {
 
 function validCertificateForm(): FormData {
   return setFields({
-    displayOrder: '1',
     issuer: 'Cisco Networking Academy',
     isPublished: 'false',
     pdfChanged: 'false',
@@ -49,7 +47,6 @@ function validExperienceForm(): FormData {
   return setFields({
     dateLabel: '2025 - Present',
     description: 'Built and maintained production systems.',
-    displayOrder: '0',
     isPublished: 'true',
     status: 'active',
     subtitle: 'Example Company',
@@ -61,7 +58,6 @@ describe('project validation', () => {
   it('normalizes valid data and deduplicates tags case-insensitively', async () => {
     await expect(validateProjectFormData(validProjectForm())).resolves.toEqual({
       data: expect.objectContaining({
-        displayOrder: 2,
         githubUrl: 'https://github.com/jude/project',
         tags: ['Next.js', 'TypeScript', 'Supabase'],
       }),
@@ -89,7 +85,6 @@ describe('project validation', () => {
 
   it.each([
     ['slug', 'Invalid Slug'],
-    ['displayOrder', '-1'],
     ['githubUrl', 'https://github.com.evil.example/jude/project'],
   ])('rejects unsafe %s values', async (field, value) => {
     const formData = validProjectForm();
@@ -173,7 +168,6 @@ describe('experience validation', () => {
       data: {
         dateLabel: '2025 - Present',
         description: 'Built and maintained production systems.',
-        displayOrder: 0,
         isPublished: true,
         status: 'active',
         subtitle: 'Example Company',
@@ -185,7 +179,6 @@ describe('experience validation', () => {
 
   it.each([
     ['status', 'paused'],
-    ['displayOrder', '1.5'],
     ['isPublished', 'yes'],
     ['title', ''],
   ])('rejects invalid %s input', (field, value) => {

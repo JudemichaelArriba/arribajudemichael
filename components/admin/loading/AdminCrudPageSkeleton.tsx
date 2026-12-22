@@ -6,6 +6,7 @@ type AdminSkeletonVariant =
     | 'projects'
     | 'certificates'
     | 'experiences'
+    | 'badges'
     | 'messages';
 
 interface AdminCrudPageSkeletonProps {
@@ -24,6 +25,7 @@ const VARIANT_LABELS: Record<AdminSkeletonVariant, string> = {
     projects: 'projects',
     certificates: 'certificates',
     experiences: 'experiences',
+    badges: 'badges',
     messages: 'messages',
 };
 
@@ -527,7 +529,7 @@ export default function AdminCrudPageSkeleton({
                 <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
                     {variant === 'analytics' ? <AnalyticsSkeleton /> : null}
                     {variant === 'dashboard' ? <DashboardSkeleton /> : null}
-                    {variant === 'projects' ? (
+                    {variant === 'projects' || variant === 'badges' ? (
                         <>
                             <AdminHeaderSkeleton statCount={3} />
                             <ProjectRowsSkeleton />

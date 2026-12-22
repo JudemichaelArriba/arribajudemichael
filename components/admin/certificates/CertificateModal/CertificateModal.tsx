@@ -435,7 +435,7 @@ export default function CertificateModal({
                                                 Credential details
                                             </h3>
                                             <p className="mt-1 text-xs text-[var(--muted)]/48">
-                                                Public title, issuer, and ordering.
+                                                Public title and issuer.
                                             </p>
                                         </div>
                                         <span aria-hidden="true" className="h-px flex-1 bg-white/[0.07]" />
@@ -495,25 +495,6 @@ export default function CertificateModal({
                                             Lowercase letters, numbers, and single hyphens.
                                         </p>
                                         {renderError('slug')}
-                                    </label>
-
-                                    <label className="mt-4 block max-w-44">
-                                        <span className={LABEL_CLASS}>Display order</span>
-                                        <input
-                                            data-certificate-field="displayOrder"
-                                            name="displayOrder"
-                                            type="number"
-                                            min={0}
-                                            step={1}
-                                            defaultValue={certificate?.displayOrder ?? 0}
-                                            onInput={() => clearFieldError('displayOrder')}
-                                            required
-                                            inputMode="numeric"
-                                            aria-invalid={Boolean(getFieldError('displayOrder'))}
-                                            aria-describedby={getFieldError('displayOrder') ? 'certificate-displayOrder-error' : undefined}
-                                            className={`${FIELD_CLASS} mt-2 font-mono tabular-nums`}
-                                        />
-                                        {renderError('displayOrder')}
                                     </label>
                                 </section>
 

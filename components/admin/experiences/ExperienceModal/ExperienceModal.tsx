@@ -33,7 +33,6 @@ import type {
 import {
     EXPERIENCE_DATE_LABEL_MAX_LENGTH,
     EXPERIENCE_DESCRIPTION_MAX_LENGTH,
-    EXPERIENCE_DISPLAY_ORDER_MAX,
     EXPERIENCE_SUBTITLE_MAX_LENGTH,
     EXPERIENCE_TITLE_MAX_LENGTH,
     validateExperienceFormData,
@@ -342,7 +341,7 @@ export default function ExperienceModal({
                                 </div>
                             </div>
 
-                            <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_minmax(0,0.65fr)]">
+                            <div className="mt-4 grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <label htmlFor="experience-dateLabel" className={LABEL_CLASS}>Date label</label>
                                     <div className="relative mt-2">
@@ -398,26 +397,6 @@ export default function ExperienceModal({
                                         </select>
                                     </div>
                                     {renderError('status')}
-                                </div>
-
-                                <div>
-                                    <label htmlFor="experience-displayOrder" className={LABEL_CLASS}>Display order</label>
-                                    <input
-                                        id="experience-displayOrder"
-                                        name="displayOrder"
-                                        type="number"
-                                        defaultValue={experience?.displayOrder ?? 0}
-                                        onInput={() => clearFieldError('displayOrder')}
-                                        required
-                                        min={0}
-                                        max={EXPERIENCE_DISPLAY_ORDER_MAX}
-                                        step={1}
-                                        inputMode="numeric"
-                                        aria-invalid={Boolean(getFieldError('displayOrder'))}
-                                        aria-describedby={getFieldError('displayOrder') ? 'experience-displayOrder-error' : undefined}
-                                        className={`${FIELD_CLASS} mt-2 tabular-nums`}
-                                    />
-                                    {renderError('displayOrder')}
                                 </div>
                             </div>
 

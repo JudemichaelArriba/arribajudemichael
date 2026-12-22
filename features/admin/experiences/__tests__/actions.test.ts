@@ -29,7 +29,6 @@ function validExperienceForm(): FormData {
   formData.set('dateLabel', '2025 - Present');
   formData.set('description', 'Built production systems.');
   formData.set('status', 'active');
-  formData.set('displayOrder', '2');
   formData.set('isPublished', 'true');
   return formData;
 }
@@ -66,7 +65,6 @@ describe('experience actions', () => {
     expect(insert).toHaveBeenCalledWith({
       date_label: '2025 - Present',
       description: 'Built production systems.',
-      display_order: 2,
       is_published: true,
       status: 'active',
       subtitle: 'Example Company',
@@ -75,6 +73,25 @@ describe('experience actions', () => {
     expect(updateTag).toHaveBeenCalled();
     expect(revalidatePath).toHaveBeenCalledWith('/');
     expect(revalidatePath).toHaveBeenCalledWith('/dashboard/experiences');
+  });
+
+  it('leaves numbering to the database even when a request sends a number', async () => {
+    const insert = jest.fn().mockReturnThis();
+    createClientMock.mockResolvedValue({
+      from: jest.fn(() => ({
+        insert,
+        maybeSingle: jest.fn().mockResolvedValue({ data: { id: 'experience-id' }, error: null }),
+        select: jest.fn().mockReturnThis(),
+      })),
+    } as never);
+    const formData = validExperienceForm();
+    formData.set('displayOrder', '7');
+    formData.set('display_order', '7');
+
+    const result = await createExperience(INITIAL_STATE, formData);
+
+    expect(result.status).toBe('success');
+    expect(insert.mock.calls[0][0]).not.toHaveProperty('display_order');
   });
 
   it('does not create a database client for invalid form data', async () => {

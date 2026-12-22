@@ -76,7 +76,6 @@ export async function createExperience(
         date_label: validation.data.dateLabel,
         description: validation.data.description,
         status: validation.data.status,
-        display_order: validation.data.displayOrder,
         is_published: validation.data.isPublished,
     };
     const supabase = await createClient();
@@ -142,7 +141,6 @@ export async function updateExperience(
         date_label: validation.data.dateLabel,
         description: validation.data.description,
         status: validation.data.status,
-        display_order: validation.data.displayOrder,
         is_published: validation.data.isPublished,
     };
     const { data: updatedExperience, error } = await supabase

@@ -3,7 +3,8 @@
 --
 -- The assistant reads projects, experiences and certificates through the publishable key
 -- (the `anon` role) and relies on RLS to see only published rows. Expected results are noted
--- above each query; anything else is a finding to fix in a migration.
+-- above each query; anything else is a finding to fix in a migration. Badges are public the same
+-- way (published rows only), but the assistant does not read them yet.
 
 
 -- 1. RLS must be enabled on every table in the public schema.
@@ -16,18 +17,18 @@ where n.nspname = 'public'
   and not c.relrowsecurity;
 
 
--- 2. Policies that apply to anon on the tables the assistant reads.
+-- 2. Policies that apply to anon on the published portfolio tables.
 --    Expected: exactly one SELECT policy per table, using (is_published = true).
 select tablename, policyname, cmd, roles, qual
 from pg_catalog.pg_policies
 where schemaname = 'public'
-  and tablename in ('projects', 'experiences', 'certificates')
+  and tablename in ('projects', 'experiences', 'certificates', 'badges')
   and ('anon' = any (roles) or 'public' = any (roles))
 order by tablename, policyname;
 
 
--- 3. anon may only SELECT the three portfolio tables.
---    Expected: can_select = true and every write column = false for all three rows.
+-- 3. anon may only SELECT the four portfolio tables.
+--    Expected: can_select = true and every write column = false for all four rows.
 select
     t.table_name,
     has_table_privilege('anon', format('public.%I', t.table_name), 'SELECT') as can_select,
@@ -37,7 +38,7 @@ select
     has_table_privilege('anon', format('public.%I', t.table_name), 'TRUNCATE') as can_truncate
 from information_schema.tables t
 where t.table_schema = 'public'
-  and t.table_name in ('projects', 'experiences', 'certificates')
+  and t.table_name in ('projects', 'experiences', 'certificates', 'badges')
 order by t.table_name;
 
 
@@ -49,7 +50,7 @@ join information_schema.table_privileges p
   on p.table_schema = t.table_schema
  and p.table_name = t.table_name
 where t.table_schema = 'public'
-  and t.table_name not in ('projects', 'experiences', 'certificates')
+  and t.table_name not in ('projects', 'experiences', 'certificates', 'badges')
   and p.grantee in ('anon', 'PUBLIC')
 order by t.table_name, p.privilege_type;
 

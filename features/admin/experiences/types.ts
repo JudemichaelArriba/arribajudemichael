@@ -32,7 +32,6 @@ export type ExperienceField =
     | 'dateLabel'
     | 'description'
     | 'status'
-    | 'displayOrder'
     | 'isPublished';
 
 export type ExperienceFieldErrors = Partial<Record<ExperienceField, string>>;

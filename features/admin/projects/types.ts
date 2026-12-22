@@ -30,7 +30,6 @@ export type ProjectField =
     | 'category'
     | 'description'
     | 'tags'
-    | 'displayOrder'
     | 'image'
     | 'imageAlt'
     | 'githubUrl'

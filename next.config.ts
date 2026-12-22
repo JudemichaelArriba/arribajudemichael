@@ -12,9 +12,10 @@ function getSupabaseOrigin(): URL | null {
 }
 
 const supabaseOrigin = getSupabaseOrigin();
-const projectMediaPattern = supabaseOrigin
-    ? new URL('/storage/v1/object/public/project-media/**', supabaseOrigin)
-    : null;
+const PUBLIC_IMAGE_BUCKETS = ['project-media', 'badge-images'];
+const publicImagePatterns = supabaseOrigin
+    ? PUBLIC_IMAGE_BUCKETS.map((bucket) => new URL(`/storage/v1/object/public/${bucket}/**`, supabaseOrigin))
+    : [];
 
 const isDevelopment = process.env.NODE_ENV === 'development';
 const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
@@ -48,7 +49,7 @@ const nextConfig: NextConfig = {
         },
     },
     images: {
-        remotePatterns: projectMediaPattern ? [projectMediaPattern] : [],
+        remotePatterns: publicImagePatterns,
     },
     async headers() {
         return [

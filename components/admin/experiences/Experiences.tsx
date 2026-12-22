@@ -33,7 +33,6 @@ interface ExperiencesProps {
 
 interface ExperienceRecordProps {
     experience: AdminExperienceDto;
-    index: number;
     onDelete: (experience: AdminExperienceDto) => void;
     onEdit: (experience: AdminExperienceDto) => void;
 }
@@ -68,7 +67,6 @@ function formatExperienceDate(value: string): string {
 
 function ExperienceRecord({
     experience,
-    index,
     onDelete,
     onEdit,
 }: ExperienceRecordProps) {
@@ -109,7 +107,7 @@ function ExperienceRecord({
 
                     <div className="relative mt-4 flex min-w-0 items-baseline justify-between gap-3 border-t border-white/[0.06] pt-3 md:ml-8 md:mt-6">
                         <span className="font-mono text-[9px] font-bold uppercase tracking-[0.09em] text-[var(--muted)]/38">
-                            Public order
+                            Order
                         </span>
                         <span className="font-display text-xl font-extrabold tabular-nums text-[var(--signal)]/82">
                             {displayOrder}
@@ -149,7 +147,6 @@ function ExperienceRecord({
 
                     <footer className="mt-5 flex min-w-0 flex-col gap-4 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[9px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]/38">
-                            <span>Record {String(index + 1).padStart(2, '0')}</span>
                             <time dateTime={experience.updatedAt}>
                                 Updated {formatExperienceDate(experience.updatedAt)}
                             </time>
@@ -241,7 +238,7 @@ export default function Experiences({
             <AdminPageHeader
                 eyebrow="Content registry / Experiences"
                 title="Experiences"
-                description="Shape the roles, organizations, dates, and order presented in your public career timeline."
+                description="Shape the roles, organizations, and dates presented in your public career timeline."
                 action={
                     <button
                         type="button"
@@ -297,7 +294,7 @@ export default function Experiences({
                     </div>
                     <span className="inline-flex items-center gap-2 font-mono text-[9px] font-bold uppercase tracking-[0.1em] text-[var(--muted)]/38">
                         <ListOrdered aria-hidden="true" size={14} strokeWidth={1.8} />
-                        Sorted by display order
+                        Numbered automatically
                     </span>
                 </div>
 
@@ -351,11 +348,10 @@ export default function Experiences({
                     </div>
                 ) : (
                     <ol className="divide-y divide-white/[0.07] overflow-hidden rounded-lg border border-white/[0.085] bg-[#07080a] shadow-[inset_0_1px_0_rgba(255,255,255,0.025)]">
-                        {experiences.map((experience, index) => (
+                        {experiences.map((experience) => (
                             <ExperienceRecord
                                 key={experience.id}
                                 experience={experience}
-                                index={index}
                                 onEdit={(selectedExperience) => setEditor({ mode: 'edit', experience: selectedExperience })}
                                 onDelete={handleDelete}
                             />
