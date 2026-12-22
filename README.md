@@ -54,7 +54,7 @@ npm run test:coverage
 A risk-based Jest + React Testing Library suite, co-located in `__tests__/` folders, covering:
   - Authentication and protected routes
   - Contact validation, rate limits, bans and Turnstile
-  - Project, certificate and experience mutations
+  - Project, certificate, experience and badge mutations
   - Analytics sessions, batching, retries and exclusions
   - The Ask assistant (schema, moderation, model fallback, output filtering)
   - Navigation, the Projects showcase and other key UI behaviour
