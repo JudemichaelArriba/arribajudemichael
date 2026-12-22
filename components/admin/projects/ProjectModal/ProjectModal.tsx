@@ -35,6 +35,7 @@ import type {
 import {
     MAX_PROJECT_IMAGE_BYTES,
     MAX_PROJECT_TAGS,
+    PROJECT_IMAGE_SIZE_LIMIT,
     slugifyProjectTitle,
     validateProjectFormData,
 } from '@/features/admin/projects/validation';
@@ -282,7 +283,7 @@ export default function ProjectModal({
         if (image.size > MAX_PROJECT_IMAGE_BYTES) {
             setClientErrors((current) => ({
                 ...current,
-                image: 'Image size must not exceed 5 MiB.',
+                image: `Image size must not exceed ${PROJECT_IMAGE_SIZE_LIMIT}.`,
             }));
             return false;
         }
@@ -731,7 +732,7 @@ export default function ProjectModal({
                                                     Drop a project image here
                                                 </p>
                                                 <p className="mt-1 text-xs text-[var(--muted)]/46">
-                                                    PNG, JPEG, or WebP up to 5 MiB
+                                                    PNG, JPEG, or WebP up to {PROJECT_IMAGE_SIZE_LIMIT}
                                                 </p>
                                             </div>
                                         )}

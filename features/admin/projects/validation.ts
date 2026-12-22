@@ -7,6 +7,7 @@ import {
 import type { ProjectFieldErrors } from './types';
 
 export const MAX_PROJECT_IMAGE_BYTES = 3 * 1024 * 1024;
+export const PROJECT_IMAGE_SIZE_LIMIT = `${MAX_PROJECT_IMAGE_BYTES / (1024 * 1024)} MiB`;
 export const MAX_PROJECT_TAGS = 12;
 
 const PROJECT_IMAGE_MIME_TYPES = ['image/png', 'image/jpeg', 'image/webp'] as const;
@@ -157,7 +158,7 @@ export async function validateProjectFormData(
         if (!PROJECT_IMAGE_MIME_TYPES.includes(image.type as ProjectImageMimeType)) {
             fieldErrors.image = 'Choose a PNG, JPEG, or WebP image.';
         } else if (image.size > MAX_PROJECT_IMAGE_BYTES) {
-            fieldErrors.image = 'Image size must not exceed 5 MiB.';
+            fieldErrors.image = `Image size must not exceed ${PROJECT_IMAGE_SIZE_LIMIT}.`;
         } else {
             const mimeType = image.type as ProjectImageMimeType;
             imageExtension = getImageExtension(mimeType);
